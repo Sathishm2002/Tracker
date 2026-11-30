@@ -53,7 +53,7 @@ function Header({ onMenuClick }: HeaderProps) {
               gap: 0.75,
             }}
           >
-            Hello, Beautiful! <FavoriteRounded sx={{ fontSize: { xs: 18, sm: 20 } }} />
+            Idly <FavoriteRounded sx={{ fontSize: { xs: 18, sm: 20 } }} />
           </Typography>
 
           <Typography

@@ -43,7 +43,7 @@ function Sidebar({ mobileOpen, onClose }: SidebarProps) {
             fontWeight: 700,
           }}
         >
-          ❤️ HerCycle
+          ❤️ IdlyCycle
         </Typography>
 
         <Typography
