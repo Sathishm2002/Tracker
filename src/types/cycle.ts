@@ -90,3 +90,39 @@ export interface UpdateSettingsPayload {
   lutealPhaseLength: number;
 }
 
+export type UserRole = "owner" | "partner";
+
+export interface AuthUser {
+  _id: string;
+  name: string;
+  email: string;
+  role?: UserRole;
+  createdAt?: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface PartnerLoginPayload {
+  partnerCode: string;
+}
+
+export interface PartnerCodeResponse {
+  partnerCode: string | null;
+  partnerCodeCreatedAt: string | null;
+}
+
+

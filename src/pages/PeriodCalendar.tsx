@@ -21,6 +21,7 @@ import {
   WaterDropRounded,
 } from "@mui/icons-material";
 import { herCycleApi } from "../api/herCycleApi";
+import ConfirmDeleteDialog from "../components/ConfirmDeleteDialog";
 import type {
   CalendarDay,
   CalendarResponse,
@@ -81,6 +82,7 @@ const PeriodCalendar = () => {
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [draft, setDraft] = useState<PeriodDraft>(() =>
@@ -263,6 +265,7 @@ const PeriodCalendar = () => {
 
     try {
       await herCycleApi.deletePeriod(draft.periodId);
+      setDeleteDialogOpen(false);
       setDraft(createEmptyDraft(selectedKey));
       setNotice("Period log deleted.");
       await loadCalendar();
@@ -774,7 +777,7 @@ const PeriodCalendar = () => {
                   color="error"
                   disabled={saving}
                   startIcon={<DeleteOutlineRounded />}
-                  onClick={() => void handleDelete()}
+                  onClick={() => setDeleteDialogOpen(true)}
                   sx={{
                     py: 1,
                     borderRadius: 2.5,
@@ -806,6 +809,17 @@ const PeriodCalendar = () => {
           </Stack>
         )}
       </Paper>
+      <ConfirmDeleteDialog
+        open={deleteDialogOpen}
+        dateLabel={
+          draft.endDate && draft.endDate !== draft.startDate
+            ? `${draft.startDate} – ${draft.endDate}`
+            : draft.startDate
+        }
+        deleting={saving}
+        onClose={() => setDeleteDialogOpen(false)}
+        onConfirm={() => void handleDelete()}
+      />
     </Box>
   );
 };

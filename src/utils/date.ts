@@ -27,6 +27,43 @@ export function formatDisplayDate(value: string | null | undefined): string {
   });
 }
 
+export function formatDateRange(
+  startValue: string | null | undefined,
+  endValue: string | null | undefined
+): string {
+  if (!startValue) return "—";
+  if (!endValue) return formatDisplayDate(startValue);
+
+  const start = parseDateOnly(startValue);
+  const end = parseDateOnly(endValue);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return `${startValue} to ${endValue}`;
+  }
+
+  const sameYear = start.getFullYear() === end.getFullYear();
+  const sameMonth = sameYear && start.getMonth() === end.getMonth();
+  const sameDay = sameMonth && start.getDate() === end.getDate();
+
+  if (sameDay) {
+    return formatDisplayDate(startValue);
+  }
+
+  const startMonth = start.toLocaleDateString("en-US", { month: "short" });
+  const startDay = String(start.getDate()).padStart(2, "0");
+  const endMonth = end.toLocaleDateString("en-US", { month: "short" });
+  const endDay = String(end.getDate()).padStart(2, "0");
+
+  if (sameMonth) {
+    return `${startMonth} ${startDay} to ${endDay} ${end.getFullYear()}`;
+  }
+
+  if (sameYear) {
+    return `${startMonth} ${startDay} to ${endMonth} ${endDay} ${end.getFullYear()}`;
+  }
+
+  return `${formatDisplayDate(startValue)} to ${formatDisplayDate(endValue)}`;
+}
+
 export function formatLongDate(value: string): string {
   const date = parseDateOnly(value);
   if (Number.isNaN(date.getTime())) return value;

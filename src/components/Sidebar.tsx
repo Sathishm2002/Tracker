@@ -1,5 +1,6 @@
 import {
   Box,
+  Button,
   Drawer,
   List,
   ListItemButton,
@@ -8,6 +9,8 @@ import {
   Typography,
   Divider,
 } from "@mui/material";
+import { LogoutRounded } from "@mui/icons-material";
+import { useAuth } from "../context/AuthContext";
 import { appRoutes, useRouter } from "../router";
 
 const DRAWER_WIDTH = 260;
@@ -19,10 +22,20 @@ interface SidebarProps {
 
 function Sidebar({ mobileOpen, onClose }: SidebarProps) {
   const { currentPath, navigate } = useRouter();
+  const { user, isPartner, logout } = useAuth();
+
+  const visibleRoutes = isPartner
+    ? appRoutes.filter((route) => route.path !== "/settings")
+    : appRoutes;
 
   const handleNavigate = (path: string) => {
     navigate(path);
     onClose();
+  };
+
+  const handleLogout = () => {
+    onClose();
+    logout();
   };
 
   const drawerContent = (
@@ -43,7 +56,7 @@ function Sidebar({ mobileOpen, onClose }: SidebarProps) {
             fontWeight: 700,
           }}
         >
-          ❤️ IdlyCycle
+          ❤️ HerCycle
         </Typography>
 
         <Typography
@@ -57,7 +70,7 @@ function Sidebar({ mobileOpen, onClose }: SidebarProps) {
       <Divider sx={{ mb: 3, borderColor: "#DBEAFE" }} />
 
       <List sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-        {appRoutes.map((route) => {
+        {visibleRoutes.map((route) => {
           const isSelected = currentPath === route.path;
           return (
             <ListItemButton
@@ -111,6 +124,48 @@ function Sidebar({ mobileOpen, onClose }: SidebarProps) {
       {/* Footer */}
       <Box sx={{ mt: "auto", pt: 3 }}>
         <Divider sx={{ mb: 2, borderColor: "#DBEAFE" }} />
+
+        {user && (
+          <Box sx={{ px: 1, mb: 1.5 }}>
+            <Typography
+              variant="body2"
+              noWrap
+              sx={{ fontWeight: 600, color: "#1E3A8A" }}
+            >
+              {user.name}
+            </Typography>
+            <Typography
+              variant="caption"
+              noWrap
+              sx={{ display: "block", color: "#8291A8" }}
+            >
+              {isPartner ? "Partner Access" : user.email}
+            </Typography>
+          </Box>
+        )}
+
+        <Button
+          fullWidth
+          variant="outlined"
+          color="inherit"
+          startIcon={<LogoutRounded />}
+          onClick={handleLogout}
+          sx={{
+            mb: 2,
+            borderRadius: 2,
+            textTransform: "none",
+            fontWeight: 600,
+            color: "#64748B",
+            borderColor: "#DBEAFE",
+            "&:hover": {
+              color: "#DC2626",
+              borderColor: "#FECACA",
+              backgroundColor: "#FEF2F2",
+            },
+          }}
+        >
+          Sign Out
+        </Button>
 
         <Typography
           variant="caption"

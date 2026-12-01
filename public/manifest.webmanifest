@@ -1,0 +1,20 @@
+{
+  "name": "HerCycle - Personal Cycle Tracker",
+  "short_name": "HerCycle",
+  "description": "Personal cycle, ovulation, and fertile window tracker",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#EFF6FF",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+

@@ -32,9 +32,11 @@ import {
   WaterDropRounded,
 } from "@mui/icons-material";
 import { herCycleApi } from "../api/herCycleApi";
+import ConfirmDeleteDialog from "../components/ConfirmDeleteDialog";
 import type { FlowIntensity, PeriodLog } from "../types/cycle";
 import {
   capitalize,
+  formatDateRange,
   formatDisplayDate,
   toDateKey,
   toIsoDatePart,
@@ -85,6 +87,7 @@ const PeriodHistory = () => {
   const [flowFilter, setFlowFilter] = useState<"all" | FlowIntensity>("all");
   const [query, setQuery] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<PeriodLog | null>(null);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -236,6 +239,7 @@ const PeriodHistory = () => {
     try {
       await herCycleApi.deletePeriod(id);
       setEntries((prev) => prev.filter((item) => item._id !== id));
+      setDeleteTarget(null);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to delete period log"
@@ -414,7 +418,171 @@ const PeriodHistory = () => {
             <CircularProgress size={32} />
           </Box>
         ) : (
-          <TableContainer sx={{ overflowX: "auto" }}>
+          <>
+            {/* Mobile Card List (< md) */}
+            <Stack
+              spacing={1.5}
+              sx={{ display: { xs: "flex", md: "none" } }}
+            >
+              {filteredEntries.length === 0 ? (
+                <Box
+                  sx={{
+                    py: 4,
+                    px: 2,
+                    textAlign: "center",
+                    borderRadius: 2.5,
+                    backgroundColor: "#F8FAFF",
+                    border: "1px dashed #DBEAFE",
+                  }}
+                >
+                  <Typography variant="body2" sx={{ color: "#64748B" }}>
+                    {entries.length === 0
+                      ? "No period logs yet. Click 'Log Period' to add your first entry."
+                      : "No cycle records match your filter."}
+                  </Typography>
+                </Box>
+              ) : (
+                filteredEntries.map((entry) => {
+                  const flowStyle = getFlowChipStyle(entry.flowIntensity);
+                  return (
+                    <Box
+                      key={entry._id}
+                      sx={{
+                        p: 2,
+                        borderRadius: 2.5,
+                        border: "1px solid #DBEAFE",
+                        backgroundColor: "#F8FAFF",
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          justifyContent: "space-between",
+                          gap: 1.5,
+                          mb: 1,
+                        }}
+                      >
+                        <Box>
+                          <Typography
+                            variant="body2"
+                            sx={{ fontWeight: 700, color: "#1E3A8A" }}
+                          >
+                            {formatDateRange(entry.startDate, entry.endDate)}
+                          </Typography>
+                          <Typography
+                            variant="caption"
+                            sx={{ color: "#64748B", display: "block", mt: 0.25 }}
+                          >
+                            {entry.periodLength} days duration
+                            {entry.cycleLength != null
+                              ? ` • ${entry.cycleLength}d cycle`
+                              : ""}
+                          </Typography>
+                        </Box>
+
+                        <Chip
+                          label={capitalize(entry.flowIntensity)}
+                          size="small"
+                          sx={{
+                            fontWeight: 600,
+                            flexShrink: 0,
+                            backgroundColor: flowStyle.bg,
+                            color: flowStyle.color,
+                            border: `1px solid ${flowStyle.border}`,
+                          }}
+                        />
+                      </Box>
+
+                      {(entry.mood || entry.symptoms.length > 0) && (
+                        <Stack
+                          direction="row"
+                          spacing={0.75}
+                          useFlexGap
+                          sx={{ flexWrap: "wrap", mb: 1 }}
+                        >
+                          {entry.mood && (
+                            <Chip
+                              label={capitalize(entry.mood)}
+                              size="small"
+                              sx={{
+                                fontSize: 12,
+                                backgroundColor: "#EDE9FE",
+                                color: "#6D28D9",
+                              }}
+                            />
+                          )}
+                          {entry.symptoms.map((symptom) => (
+                            <Chip
+                              key={symptom}
+                              label={capitalize(symptom)}
+                              size="small"
+                              sx={{
+                                fontSize: 12,
+                                backgroundColor: "#EFF6FF",
+                                color: "#2563EB",
+                              }}
+                            />
+                          ))}
+                        </Stack>
+                      )}
+
+                      {entry.notes && (
+                        <Typography
+                          variant="body2"
+                          sx={{ color: "#64748B", fontSize: 13, mb: 1 }}
+                        >
+                          {entry.notes}
+                        </Typography>
+                      )}
+
+                      <Stack
+                        direction="row"
+                        spacing={0.5}
+                        sx={{ justifyContent: "flex-end" }}
+                      >
+                        <IconButton
+                          size="small"
+                          onClick={() => openEditDialog(entry)}
+                          sx={{
+                            color: "#64748B",
+                            "&:hover": {
+                              color: "#2563EB",
+                              backgroundColor: "#EFF6FF",
+                            },
+                          }}
+                        >
+                          <EditOutlined fontSize="small" />
+                        </IconButton>
+
+                        <IconButton
+                          size="small"
+                          disabled={deletingId === entry._id}
+                          onClick={() => setDeleteTarget(entry)}
+                          sx={{
+                            color: "#94A3B8",
+                            "&:hover": {
+                              color: "#DC2626",
+                              backgroundColor: "#FEF2F2",
+                            },
+                          }}
+                        >
+                          <DeleteOutlineRounded fontSize="small" />
+                        </IconButton>
+                      </Stack>
+                    </Box>
+                  );
+                })
+              )}
+            </Stack>
+
+            {/* Desktop Table (>= md) */}
+            <TableContainer
+              sx={{
+                display: { xs: "none", md: "block" },
+                overflowX: "auto",
+              }}
+            >
             <Table sx={{ minWidth: 720 }}>
               <TableHead>
                 <TableRow
@@ -465,8 +633,7 @@ const PeriodHistory = () => {
                             variant="body2"
                             sx={{ fontWeight: 600, color: "#1E3A8A" }}
                           >
-                            {formatDisplayDate(entry.startDate)} –{" "}
-                            {formatDisplayDate(entry.endDate)}
+                            {formatDateRange(entry.startDate, entry.endDate)}
                           </Typography>
                         </TableCell>
 
@@ -562,7 +729,7 @@ const PeriodHistory = () => {
                             <IconButton
                               size="small"
                               disabled={deletingId === entry._id}
-                              onClick={() => void handleDelete(entry._id)}
+                              onClick={() => setDeleteTarget(entry)}
                               sx={{
                                 color: "#94A3B8",
                                 "&:hover": {
@@ -582,6 +749,7 @@ const PeriodHistory = () => {
               </TableBody>
             </Table>
           </TableContainer>
+          </>
         )}
       </Paper>
 
@@ -767,6 +935,22 @@ const PeriodHistory = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        dateLabel={
+          deleteTarget
+            ? `${formatDisplayDate(deleteTarget.startDate)} – ${formatDisplayDate(deleteTarget.endDate)}`
+            : undefined
+        }
+        deleting={Boolean(deleteTarget && deletingId === deleteTarget._id)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (deleteTarget) {
+            void handleDelete(deleteTarget._id);
+          }
+        }}
+      />
     </Stack>
   );
 };
