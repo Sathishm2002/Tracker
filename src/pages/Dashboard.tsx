@@ -18,35 +18,41 @@ import {
 } from "@mui/icons-material";
 import SummaryCard from "../components/SummaryCard";
 import { herCycleApi } from "../api/herCycleApi";
+import { useAppTheme, type AppThemeColors } from "../context/ThemeContext";
 import type { CyclePhase, FlowIntensity, SummaryResponse } from "../types/cycle";
 import { capitalize, formatDisplayDate } from "../utils/date";
 
-function getPhaseChipStyle(phase: CyclePhase) {
+function getPhaseChipStyle(phase: CyclePhase, colors: AppThemeColors) {
   switch (phase) {
     case "Menstrual":
-      return { bg: "#FCE7F3", color: "#BE185D", border: "#F472B6" };
+      return { bg: colors.pinkBg, color: colors.pinkText, border: "#F472B6" };
     case "Follicular":
-      return { bg: "#DBEAFE", color: "#1D4ED8", border: "#93C5FD" };
+      return { bg: colors.accentBg, color: colors.accent, border: "#60A5FA" };
     case "Ovulation":
-      return { bg: "#DCFCE7", color: "#15803D", border: "#86EFAC" };
+      return { bg: colors.greenBg, color: colors.greenText, border: "#4ADE80" };
     case "Luteal":
-      return { bg: "#EDE9FE", color: "#6D28D9", border: "#C4B5FD" };
+      return { bg: colors.purpleBg, color: colors.purpleText, border: "#A78BFA" };
     default:
-      return { bg: "#F1F5F9", color: "#475569", border: "#CBD5E1" };
+      return {
+        bg: colors.surfaceAlt,
+        color: colors.textSecondary,
+        border: colors.border,
+      };
   }
 }
 
-function getFlowChipStyle(flow: FlowIntensity) {
+function getFlowChipStyle(flow: FlowIntensity, colors: AppThemeColors) {
   if (flow === "heavy") {
-    return { bg: "#FCE7F3", color: "#BE185D", border: "#F472B6" };
+    return { bg: colors.pinkBg, color: colors.pinkText, border: "#F472B6" };
   }
   if (flow === "medium") {
-    return { bg: "#DBEAFE", color: "#1D4ED8", border: "#93C5FD" };
+    return { bg: colors.accentBg, color: colors.accent, border: "#60A5FA" };
   }
-  return { bg: "#DCFCE7", color: "#15803D", border: "#86EFAC" };
+  return { bg: colors.greenBg, color: colors.greenText, border: "#4ADE80" };
 }
 
 const Dashboard = () => {
+  const { colors } = useAppTheme();
   const [data, setData] = useState<SummaryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +113,7 @@ const Dashboard = () => {
   }
 
   const { summary, recentPeriods, settings } = data;
-  const phaseStyle = getPhaseChipStyle(summary.currentPhase);
+  const phaseStyle = getPhaseChipStyle(summary.currentPhase, colors);
 
   return (
     <Stack spacing={3}>
@@ -127,9 +133,9 @@ const Dashboard = () => {
           sx={{
             p: { xs: 2, sm: 3 },
             borderRadius: 3,
-            border: "1px solid #DBEAFE",
-            backgroundColor: "#FFFFFF",
-            boxShadow: "0 4px 16px rgba(37, 99, 235, 0.06)",
+            border: `1px solid ${colors.border}`,
+            backgroundColor: colors.surface,
+            boxShadow: colors.cardShadow,
           }}
         >
           <Box
@@ -141,10 +147,10 @@ const Dashboard = () => {
             }}
           >
             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-              <AutoAwesomeRounded sx={{ color: "#2563EB", fontSize: 20 }} />
+              <AutoAwesomeRounded sx={{ color: colors.accent, fontSize: 20 }} />
               <Typography
                 variant="h6"
-                sx={{ fontWeight: 700, color: "#1E3A8A" }}
+                sx={{ fontWeight: 700, color: colors.textPrimary }}
               >
                 Cycle Insights
               </Typography>
@@ -162,7 +168,10 @@ const Dashboard = () => {
             />
           </Box>
 
-          <Stack divider={<Divider sx={{ borderColor: "#F1F5F9" }} />} spacing={1.5}>
+          <Stack
+            divider={<Divider sx={{ borderColor: colors.borderSubtle }} />}
+            spacing={1.5}
+          >
             <InsightRow
               label="Current Cycle Day"
               value={
@@ -210,9 +219,9 @@ const Dashboard = () => {
           sx={{
             p: { xs: 2, sm: 3 },
             borderRadius: 3,
-            border: "1px solid #DBEAFE",
-            backgroundColor: "#FFFFFF",
-            boxShadow: "0 4px 16px rgba(37, 99, 235, 0.06)",
+            border: `1px solid ${colors.border}`,
+            backgroundColor: colors.surface,
+            boxShadow: colors.cardShadow,
           }}
         >
           <Stack
@@ -220,10 +229,10 @@ const Dashboard = () => {
             spacing={1}
             sx={{ alignItems: "center", mb: 2 }}
           >
-            <WaterDropRounded sx={{ color: "#DB2777", fontSize: 20 }} />
+            <WaterDropRounded sx={{ color: colors.pinkText, fontSize: 20 }} />
             <Typography
               variant="h6"
-              sx={{ fontWeight: 700, color: "#1E3A8A" }}
+              sx={{ fontWeight: 700, color: colors.textPrimary }}
             >
               Recent Periods
             </Typography>
@@ -235,12 +244,12 @@ const Dashboard = () => {
                 py: 4,
                 textAlign: "center",
                 borderRadius: 2,
-                backgroundColor: "#F8FAFF",
-                border: "1px dashed #DBEAFE",
+                backgroundColor: colors.surfaceAlt,
+                border: `1px dashed ${colors.border}`,
               }}
             >
-              <FavoriteBorderRounded sx={{ color: "#93C5FD", mb: 1 }} />
-              <Typography variant="body2" sx={{ color: "#64748B" }}>
+              <FavoriteBorderRounded sx={{ color: colors.accent, mb: 1 }} />
+              <Typography variant="body2" sx={{ color: colors.textSecondary }}>
                 No periods logged yet. Use Period Calendar or Period History to
                 add your first log.
               </Typography>
@@ -248,15 +257,15 @@ const Dashboard = () => {
           ) : (
             <Stack spacing={1.5}>
               {recentPeriods.map((period) => {
-                const flowStyle = getFlowChipStyle(period.flowIntensity);
+                const flowStyle = getFlowChipStyle(period.flowIntensity, colors);
                 return (
                   <Box
                     key={period._id}
                     sx={{
                       p: 2,
                       borderRadius: 2.5,
-                      border: "1px solid #EFF6FF",
-                      backgroundColor: "#F8FAFF",
+                      border: `1px solid ${colors.border}`,
+                      backgroundColor: colors.surfaceAlt,
                       display: "flex",
                       flexDirection: { xs: "column", sm: "row" },
                       alignItems: { xs: "flex-start", sm: "center" },
@@ -267,14 +276,18 @@ const Dashboard = () => {
                     <Box>
                       <Typography
                         variant="body2"
-                        sx={{ fontWeight: 700, color: "#1E3A8A" }}
+                        sx={{ fontWeight: 700, color: colors.textPrimary }}
                       >
                         {formatDisplayDate(period.startDate)} –{" "}
                         {formatDisplayDate(period.endDate)}
                       </Typography>
                       <Typography
                         variant="caption"
-                        sx={{ color: "#64748B", display: "block", mt: 0.25 }}
+                        sx={{
+                          color: colors.textSecondary,
+                          display: "block",
+                          mt: 0.25,
+                        }}
                       >
                         {period.periodLength} days
                         {period.mood ? ` • Mood: ${capitalize(period.mood)}` : ""}
@@ -304,8 +317,8 @@ const Dashboard = () => {
                           size="small"
                           sx={{
                             fontSize: 12,
-                            backgroundColor: "#DBEAFE",
-                            color: "#1D4ED8",
+                            backgroundColor: colors.accentBg,
+                            color: colors.accent,
                           }}
                         />
                       ))}
@@ -322,6 +335,8 @@ const Dashboard = () => {
 };
 
 function InsightRow({ label, value }: { label: string; value: string }) {
+  const { colors } = useAppTheme();
+
   return (
     <Box
       sx={{
@@ -332,14 +347,14 @@ function InsightRow({ label, value }: { label: string; value: string }) {
         gap: { xs: 0.25, sm: 2 },
       }}
     >
-      <Typography variant="body2" sx={{ color: "#64748B" }}>
+      <Typography variant="body2" sx={{ color: colors.textSecondary }}>
         {label}
       </Typography>
       <Typography
         variant="body2"
         sx={{
           fontWeight: 600,
-          color: "#1E3A8A",
+          color: colors.textPrimary,
           textAlign: { xs: "left", sm: "right" },
         }}
       >

@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Alert,
   Box,
@@ -33,6 +39,7 @@ import {
 } from "@mui/icons-material";
 import { herCycleApi } from "../api/herCycleApi";
 import ConfirmDeleteDialog from "../components/ConfirmDeleteDialog";
+import { useAppTheme, type AppThemeColors } from "../context/ThemeContext";
 import type { FlowIntensity, PeriodLog } from "../types/cycle";
 import {
   capitalize,
@@ -60,14 +67,14 @@ const SYMPTOM_OPTIONS = [
 ];
 const MOOD_OPTIONS = ["calm", "happy", "tired", "irritable", "anxious"];
 
-function getFlowChipStyle(flow: FlowIntensity) {
+function getFlowChipStyle(flow: FlowIntensity, colors: AppThemeColors) {
   if (flow === "heavy") {
-    return { bg: "#FCE7F3", color: "#BE185D", border: "#F472B6" };
+    return { bg: colors.pinkBg, color: colors.pinkText, border: "#F472B6" };
   }
   if (flow === "medium") {
-    return { bg: "#DBEAFE", color: "#1D4ED8", border: "#93C5FD" };
+    return { bg: colors.accentBg, color: colors.accent, border: "#60A5FA" };
   }
-  return { bg: "#DCFCE7", color: "#15803D", border: "#86EFAC" };
+  return { bg: colors.greenBg, color: colors.greenText, border: "#4ADE80" };
 }
 
 interface PeriodFormState {
@@ -81,6 +88,7 @@ interface PeriodFormState {
 }
 
 const PeriodHistory = () => {
+  const { colors } = useAppTheme();
   const [entries, setEntries] = useState<PeriodLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -291,22 +299,22 @@ const PeriodHistory = () => {
           icon={<LoopRounded />}
           label="Average Cycle Length"
           value={stats.avgCycle != null ? `${stats.avgCycle} Days` : "—"}
-          accentBg="#DBEAFE"
-          accentColor="#2563EB"
+          accentBg={colors.accentBg}
+          accentColor={colors.accent}
         />
         <StatCard
           icon={<WaterDropRounded />}
           label="Average Period Duration"
           value={stats.total > 0 ? `${stats.avgDuration} Days` : "—"}
-          accentBg="#FCE7F3"
-          accentColor="#DB2777"
+          accentBg={colors.pinkBg}
+          accentColor={colors.pinkText}
         />
         <StatCard
           icon={<CalendarTodayRounded />}
           label="Logged Cycles"
           value={`${stats.total}`}
-          accentBg="#EDE9FE"
-          accentColor="#7C3AED"
+          accentBg={colors.purpleBg}
+          accentColor={colors.purpleText}
         />
       </Box>
 
@@ -316,9 +324,9 @@ const PeriodHistory = () => {
         sx={{
           p: { xs: 2, sm: 3 },
           borderRadius: 3,
-          border: "1px solid #DBEAFE",
-          backgroundColor: "#FFFFFF",
-          boxShadow: "0 4px 16px rgba(37, 99, 235, 0.06)",
+          border: `1px solid ${colors.border}`,
+          backgroundColor: colors.surface,
+          boxShadow: colors.cardShadow,
         }}
       >
         <Box
@@ -334,11 +342,14 @@ const PeriodHistory = () => {
           <Box>
             <Typography
               variant="h6"
-              sx={{ fontWeight: 700, color: "#1E3A8A" }}
+              sx={{ fontWeight: 700, color: colors.textPrimary }}
             >
               Cycle History
             </Typography>
-            <Typography variant="body2" sx={{ color: "#64748B", mt: 0.25 }}>
+            <Typography
+              variant="body2"
+              sx={{ color: colors.textSecondary, mt: 0.25 }}
+            >
               Review, add, or edit your past periods, flow intensity, and
               symptoms
             </Typography>
@@ -365,12 +376,14 @@ const PeriodHistory = () => {
                     onClick={() => setFlowFilter(filter)}
                     sx={{
                       fontWeight: 600,
-                      backgroundColor: active ? "#2563EB" : "#F8FAFC",
-                      color: active ? "#FFFFFF" : "#64748B",
+                      backgroundColor: active ? "#2563EB" : colors.surfaceAlt,
+                      color: active ? "#FFFFFF" : colors.textSecondary,
                       border: "1px solid",
-                      borderColor: active ? "#2563EB" : "#E2E8F0",
+                      borderColor: active ? "#2563EB" : colors.border,
                       "&:hover": {
-                        backgroundColor: active ? "#1D4ED8" : "#EFF6FF",
+                        backgroundColor: active
+                          ? "#1D4ED8"
+                          : colors.accentHover,
                       },
                     }}
                   />
@@ -387,7 +400,7 @@ const PeriodHistory = () => {
                 input: {
                   startAdornment: (
                     <SearchRounded
-                      sx={{ fontSize: 18, color: "#94A3B8", mr: 1 }}
+                      sx={{ fontSize: 18, color: colors.textMuted, mr: 1 }}
                     />
                   ),
                 },
@@ -404,6 +417,7 @@ const PeriodHistory = () => {
                 textTransform: "none",
                 fontWeight: 600,
                 backgroundColor: "#2563EB",
+                color: "#FFFFFF",
                 whiteSpace: "nowrap",
                 "&:hover": { backgroundColor: "#1D4ED8" },
               }}
@@ -431,11 +445,14 @@ const PeriodHistory = () => {
                     px: 2,
                     textAlign: "center",
                     borderRadius: 2.5,
-                    backgroundColor: "#F8FAFF",
-                    border: "1px dashed #DBEAFE",
+                    backgroundColor: colors.surfaceAlt,
+                    border: `1px dashed ${colors.border}`,
                   }}
                 >
-                  <Typography variant="body2" sx={{ color: "#64748B" }}>
+                  <Typography
+                    variant="body2"
+                    sx={{ color: colors.textSecondary }}
+                  >
                     {entries.length === 0
                       ? "No period logs yet. Click 'Log Period' to add your first entry."
                       : "No cycle records match your filter."}
@@ -443,15 +460,18 @@ const PeriodHistory = () => {
                 </Box>
               ) : (
                 filteredEntries.map((entry) => {
-                  const flowStyle = getFlowChipStyle(entry.flowIntensity);
+                  const flowStyle = getFlowChipStyle(
+                    entry.flowIntensity,
+                    colors
+                  );
                   return (
                     <Box
                       key={entry._id}
                       sx={{
                         p: 2,
                         borderRadius: 2.5,
-                        border: "1px solid #DBEAFE",
-                        backgroundColor: "#F8FAFF",
+                        border: `1px solid ${colors.border}`,
+                        backgroundColor: colors.surfaceAlt,
                       }}
                     >
                       <Box
@@ -466,13 +486,17 @@ const PeriodHistory = () => {
                         <Box>
                           <Typography
                             variant="body2"
-                            sx={{ fontWeight: 700, color: "#1E3A8A" }}
+                            sx={{ fontWeight: 700, color: colors.textPrimary }}
                           >
                             {formatDateRange(entry.startDate, entry.endDate)}
                           </Typography>
                           <Typography
                             variant="caption"
-                            sx={{ color: "#64748B", display: "block", mt: 0.25 }}
+                            sx={{
+                              color: colors.textSecondary,
+                              display: "block",
+                              mt: 0.25,
+                            }}
                           >
                             {entry.periodLength} days duration
                             {entry.cycleLength != null
@@ -507,8 +531,8 @@ const PeriodHistory = () => {
                               size="small"
                               sx={{
                                 fontSize: 12,
-                                backgroundColor: "#EDE9FE",
-                                color: "#6D28D9",
+                                backgroundColor: colors.purpleBg,
+                                color: colors.purpleText,
                               }}
                             />
                           )}
@@ -519,8 +543,8 @@ const PeriodHistory = () => {
                               size="small"
                               sx={{
                                 fontSize: 12,
-                                backgroundColor: "#EFF6FF",
-                                color: "#2563EB",
+                                backgroundColor: colors.accentBg,
+                                color: colors.accent,
                               }}
                             />
                           ))}
@@ -530,7 +554,11 @@ const PeriodHistory = () => {
                       {entry.notes && (
                         <Typography
                           variant="body2"
-                          sx={{ color: "#64748B", fontSize: 13, mb: 1 }}
+                          sx={{
+                            color: colors.textSecondary,
+                            fontSize: 13,
+                            mb: 1,
+                          }}
                         >
                           {entry.notes}
                         </Typography>
@@ -545,10 +573,10 @@ const PeriodHistory = () => {
                           size="small"
                           onClick={() => openEditDialog(entry)}
                           sx={{
-                            color: "#64748B",
+                            color: colors.textSecondary,
                             "&:hover": {
-                              color: "#2563EB",
-                              backgroundColor: "#EFF6FF",
+                              color: colors.accent,
+                              backgroundColor: colors.accentHover,
                             },
                           }}
                         >
@@ -560,10 +588,10 @@ const PeriodHistory = () => {
                           disabled={deletingId === entry._id}
                           onClick={() => setDeleteTarget(entry)}
                           sx={{
-                            color: "#94A3B8",
+                            color: colors.textMuted,
                             "&:hover": {
-                              color: "#DC2626",
-                              backgroundColor: "#FEF2F2",
+                              color: "#F87171",
+                              backgroundColor: "rgba(239, 68, 68, 0.12)",
                             },
                           }}
                         >
@@ -583,172 +611,189 @@ const PeriodHistory = () => {
                 overflowX: "auto",
               }}
             >
-            <Table sx={{ minWidth: 720 }}>
-              <TableHead>
-                <TableRow
-                  sx={{
-                    "& th": {
-                      fontWeight: 600,
-                      color: "#64748B",
-                      fontSize: 13,
-                      borderBottom: "1px solid #DBEAFE",
-                      backgroundColor: "#F8FAFF",
-                    },
-                  }}
-                >
-                  <TableCell>Period Dates</TableCell>
-                  <TableCell>Duration</TableCell>
-                  <TableCell>Cycle Length</TableCell>
-                  <TableCell>Flow</TableCell>
-                  <TableCell>Symptoms & Mood</TableCell>
-                  <TableCell>Notes</TableCell>
-                  <TableCell align="right">Actions</TableCell>
-                </TableRow>
-              </TableHead>
-
-              <TableBody>
-                {filteredEntries.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
-                      <Typography variant="body2" sx={{ color: "#64748B" }}>
-                        {entries.length === 0
-                          ? "No period logs yet. Click 'Log Period' to add your first entry."
-                          : "No cycle records match your filter."}
-                      </Typography>
-                    </TableCell>
+              <Table sx={{ minWidth: 720 }}>
+                <TableHead>
+                  <TableRow
+                    sx={{
+                      "& th": {
+                        fontWeight: 600,
+                        color: colors.textSecondary,
+                        fontSize: 13,
+                        borderBottom: `1px solid ${colors.border}`,
+                        backgroundColor: colors.surfaceAlt,
+                      },
+                    }}
+                  >
+                    <TableCell>Period Dates</TableCell>
+                    <TableCell>Duration</TableCell>
+                    <TableCell>Cycle Length</TableCell>
+                    <TableCell>Flow</TableCell>
+                    <TableCell>Symptoms & Mood</TableCell>
+                    <TableCell>Notes</TableCell>
+                    <TableCell align="right">Actions</TableCell>
                   </TableRow>
-                ) : (
-                  filteredEntries.map((entry) => {
-                    const flowStyle = getFlowChipStyle(entry.flowIntensity);
-                    return (
-                      <TableRow
-                        key={entry._id}
-                        sx={{
-                          "& td": { borderBottom: "1px solid #F1F5F9" },
-                          "&:hover": { backgroundColor: "#F8FAFF" },
-                        }}
-                      >
-                        <TableCell>
-                          <Typography
-                            variant="body2"
-                            sx={{ fontWeight: 600, color: "#1E3A8A" }}
-                          >
-                            {formatDateRange(entry.startDate, entry.endDate)}
-                          </Typography>
-                        </TableCell>
+                </TableHead>
 
-                        <TableCell>
-                          <Typography variant="body2" sx={{ color: "#334155" }}>
-                            {entry.periodLength} days
-                          </Typography>
-                        </TableCell>
-
-                        <TableCell>
-                          <Typography variant="body2" sx={{ color: "#334155" }}>
-                            {entry.cycleLength != null
-                              ? `${entry.cycleLength} days`
-                              : "—"}
-                          </Typography>
-                        </TableCell>
-
-                        <TableCell>
-                          <Chip
-                            label={capitalize(entry.flowIntensity)}
-                            size="small"
-                            sx={{
-                              fontWeight: 600,
-                              backgroundColor: flowStyle.bg,
-                              color: flowStyle.color,
-                              border: `1px solid ${flowStyle.border}`,
-                            }}
-                          />
-                        </TableCell>
-
-                        <TableCell>
-                          <Stack
-                            direction="row"
-                            spacing={0.75}
-                            useFlexGap
-                            sx={{ flexWrap: "wrap" }}
-                          >
-                            {entry.mood && (
-                              <Chip
-                                label={capitalize(entry.mood)}
-                                size="small"
-                                sx={{
-                                  fontSize: 12,
-                                  backgroundColor: "#EDE9FE",
-                                  color: "#6D28D9",
-                                }}
-                              />
-                            )}
-                            {entry.symptoms.map((symptom) => (
-                              <Chip
-                                key={symptom}
-                                label={capitalize(symptom)}
-                                size="small"
-                                sx={{
-                                  fontSize: 12,
-                                  backgroundColor: "#EFF6FF",
-                                  color: "#2563EB",
-                                }}
-                              />
-                            ))}
-                          </Stack>
-                        </TableCell>
-
-                        <TableCell sx={{ maxWidth: 240 }}>
-                          <Typography
-                            variant="body2"
-                            sx={{ color: "#64748B", fontSize: 13 }}
-                          >
-                            {entry.notes || "—"}
-                          </Typography>
-                        </TableCell>
-
-                        <TableCell align="right">
-                          <Stack
-                            direction="row"
-                            spacing={0.5}
-                            sx={{ justifyContent: "flex-end" }}
-                          >
-                            <IconButton
-                              size="small"
-                              onClick={() => openEditDialog(entry)}
+                <TableBody>
+                  {filteredEntries.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                        <Typography
+                          variant="body2"
+                          sx={{ color: colors.textSecondary }}
+                        >
+                          {entries.length === 0
+                            ? "No period logs yet. Click 'Log Period' to add your first entry."
+                            : "No cycle records match your filter."}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredEntries.map((entry) => {
+                      const flowStyle = getFlowChipStyle(
+                        entry.flowIntensity,
+                        colors
+                      );
+                      return (
+                        <TableRow
+                          key={entry._id}
+                          sx={{
+                            "& td": {
+                              borderBottom: `1px solid ${colors.borderSubtle}`,
+                            },
+                            "&:hover": { backgroundColor: colors.surfaceAlt },
+                          }}
+                        >
+                          <TableCell>
+                            <Typography
+                              variant="body2"
                               sx={{
-                                color: "#64748B",
-                                "&:hover": {
-                                  color: "#2563EB",
-                                  backgroundColor: "#EFF6FF",
-                                },
+                                fontWeight: 600,
+                                color: colors.textPrimary,
                               }}
                             >
-                              <EditOutlined fontSize="small" />
-                            </IconButton>
+                              {formatDateRange(entry.startDate, entry.endDate)}
+                            </Typography>
+                          </TableCell>
 
-                            <IconButton
-                              size="small"
-                              disabled={deletingId === entry._id}
-                              onClick={() => setDeleteTarget(entry)}
-                              sx={{
-                                color: "#94A3B8",
-                                "&:hover": {
-                                  color: "#DC2626",
-                                  backgroundColor: "#FEF2F2",
-                                },
-                              }}
+                          <TableCell>
+                            <Typography
+                              variant="body2"
+                              sx={{ color: colors.textBody }}
                             >
-                              <DeleteOutlineRounded fontSize="small" />
-                            </IconButton>
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                              {entry.periodLength} days
+                            </Typography>
+                          </TableCell>
+
+                          <TableCell>
+                            <Typography
+                              variant="body2"
+                              sx={{ color: colors.textBody }}
+                            >
+                              {entry.cycleLength != null
+                                ? `${entry.cycleLength} days`
+                                : "—"}
+                            </Typography>
+                          </TableCell>
+
+                          <TableCell>
+                            <Chip
+                              label={capitalize(entry.flowIntensity)}
+                              size="small"
+                              sx={{
+                                fontWeight: 600,
+                                backgroundColor: flowStyle.bg,
+                                color: flowStyle.color,
+                                border: `1px solid ${flowStyle.border}`,
+                              }}
+                            />
+                          </TableCell>
+
+                          <TableCell>
+                            <Stack
+                              direction="row"
+                              spacing={0.75}
+                              useFlexGap
+                              sx={{ flexWrap: "wrap" }}
+                            >
+                              {entry.mood && (
+                                <Chip
+                                  label={capitalize(entry.mood)}
+                                  size="small"
+                                  sx={{
+                                    fontSize: 12,
+                                    backgroundColor: colors.purpleBg,
+                                    color: colors.purpleText,
+                                  }}
+                                />
+                              )}
+                              {entry.symptoms.map((symptom) => (
+                                <Chip
+                                  key={symptom}
+                                  label={capitalize(symptom)}
+                                  size="small"
+                                  sx={{
+                                    fontSize: 12,
+                                    backgroundColor: colors.accentBg,
+                                    color: colors.accent,
+                                  }}
+                                />
+                              ))}
+                            </Stack>
+                          </TableCell>
+
+                          <TableCell sx={{ maxWidth: 240 }}>
+                            <Typography
+                              variant="body2"
+                              sx={{ color: colors.textSecondary, fontSize: 13 }}
+                            >
+                              {entry.notes || "—"}
+                            </Typography>
+                          </TableCell>
+
+                          <TableCell align="right">
+                            <Stack
+                              direction="row"
+                              spacing={0.5}
+                              sx={{ justifyContent: "flex-end" }}
+                            >
+                              <IconButton
+                                size="small"
+                                onClick={() => openEditDialog(entry)}
+                                sx={{
+                                  color: colors.textSecondary,
+                                  "&:hover": {
+                                    color: colors.accent,
+                                    backgroundColor: colors.accentHover,
+                                  },
+                                }}
+                              >
+                                <EditOutlined fontSize="small" />
+                              </IconButton>
+
+                              <IconButton
+                                size="small"
+                                disabled={deletingId === entry._id}
+                                onClick={() => setDeleteTarget(entry)}
+                                sx={{
+                                  color: colors.textMuted,
+                                  "&:hover": {
+                                    color: "#F87171",
+                                    backgroundColor: "rgba(239, 68, 68, 0.12)",
+                                  },
+                                }}
+                              >
+                                <DeleteOutlineRounded fontSize="small" />
+                              </IconButton>
+                            </Stack>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </>
         )}
       </Paper>
@@ -760,7 +805,7 @@ const PeriodHistory = () => {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle sx={{ fontWeight: 700, color: "#1E3A8A" }}>
+        <DialogTitle sx={{ fontWeight: 700, color: colors.textPrimary }}>
           {form.id ? "Edit Period Log" : "Log New Period"}
         </DialogTitle>
         <DialogContent>
@@ -798,7 +843,7 @@ const PeriodHistory = () => {
             <Box>
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 600, color: "#475569", mb: 1 }}
+                sx={{ fontWeight: 600, color: colors.textSecondary, mb: 1 }}
               >
                 Flow Intensity
               </Typography>
@@ -814,10 +859,12 @@ const PeriodHistory = () => {
                       }
                       sx={{
                         fontWeight: 600,
-                        backgroundColor: active ? "#FCE7F3" : "#F8FAFC",
-                        color: active ? "#DB2777" : "#64748B",
+                        backgroundColor: active
+                          ? colors.pinkBg
+                          : colors.surfaceAlt,
+                        color: active ? colors.pinkText : colors.textSecondary,
                         border: "1px solid",
-                        borderColor: active ? "#F472B6" : "#E2E8F0",
+                        borderColor: active ? "#F472B6" : colors.border,
                       }}
                     />
                   );
@@ -828,7 +875,7 @@ const PeriodHistory = () => {
             <Box>
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 600, color: "#475569", mb: 1 }}
+                sx={{ fontWeight: 600, color: colors.textSecondary, mb: 1 }}
               >
                 Symptoms
               </Typography>
@@ -848,10 +895,12 @@ const PeriodHistory = () => {
                       onClick={() => toggleSymptom(symptom)}
                       sx={{
                         fontWeight: 500,
-                        backgroundColor: active ? "#DBEAFE" : "#F8FAFC",
-                        color: active ? "#2563EB" : "#64748B",
+                        backgroundColor: active
+                          ? colors.accentBg
+                          : colors.surfaceAlt,
+                        color: active ? colors.accent : colors.textSecondary,
                         border: "1px solid",
-                        borderColor: active ? "#93C5FD" : "#E2E8F0",
+                        borderColor: active ? colors.accent : colors.border,
                       }}
                     />
                   );
@@ -862,7 +911,7 @@ const PeriodHistory = () => {
             <Box>
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 600, color: "#475569", mb: 1 }}
+                sx={{ fontWeight: 600, color: colors.textSecondary, mb: 1 }}
               >
                 Mood
               </Typography>
@@ -887,10 +936,14 @@ const PeriodHistory = () => {
                       }
                       sx={{
                         fontWeight: 500,
-                        backgroundColor: active ? "#EDE9FE" : "#F8FAFC",
-                        color: active ? "#6D28D9" : "#64748B",
+                        backgroundColor: active
+                          ? colors.purpleBg
+                          : colors.surfaceAlt,
+                        color: active
+                          ? colors.purpleText
+                          : colors.textSecondary,
                         border: "1px solid",
-                        borderColor: active ? "#C4B5FD" : "#E2E8F0",
+                        borderColor: active ? "#A78BFA" : colors.border,
                       }}
                     />
                   );
@@ -928,6 +981,7 @@ const PeriodHistory = () => {
               textTransform: "none",
               fontWeight: 600,
               backgroundColor: "#2563EB",
+              color: "#FFFFFF",
               "&:hover": { backgroundColor: "#1D4ED8" },
             }}
           >
@@ -968,15 +1022,17 @@ function StatCard({
   accentBg: string;
   accentColor: string;
 }) {
+  const { colors } = useAppTheme();
+
   return (
     <Paper
       elevation={0}
       sx={{
         p: 2.5,
         borderRadius: 3,
-        border: "1px solid #DBEAFE",
-        backgroundColor: "#FFFFFF",
-        boxShadow: "0 4px 16px rgba(37, 99, 235, 0.06)",
+        border: `1px solid ${colors.border}`,
+        backgroundColor: colors.surface,
+        boxShadow: colors.cardShadow,
         display: "flex",
         alignItems: "center",
         gap: 2,
@@ -998,12 +1054,15 @@ function StatCard({
         {icon}
       </Box>
       <Box>
-        <Typography variant="body2" sx={{ color: "#64748B", fontSize: 13 }}>
+        <Typography
+          variant="body2"
+          sx={{ color: colors.textSecondary, fontSize: 13 }}
+        >
           {label}
         </Typography>
         <Typography
           variant="h6"
-          sx={{ fontWeight: 700, color: "#1E3A8A", lineHeight: 1.25 }}
+          sx={{ fontWeight: 700, color: colors.textPrimary, lineHeight: 1.25 }}
         >
           {value}
         </Typography>

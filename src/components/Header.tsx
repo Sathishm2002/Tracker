@@ -1,11 +1,22 @@
 import { useEffect, useState } from "react";
-import { Box, Typography, Avatar, IconButton, Chip, Button } from "@mui/material";
 import {
+  Box,
+  Typography,
+  Avatar,
+  IconButton,
+  Chip,
+  Button,
+  Tooltip,
+} from "@mui/material";
+import {
+  DarkModeRounded,
   DownloadRounded,
   FavoriteRounded,
+  LightModeRounded,
   MenuRounded,
 } from "@mui/icons-material";
 import { useAuth } from "../context/AuthContext";
+import { useAppTheme } from "../context/ThemeContext";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -18,6 +29,7 @@ interface HeaderProps {
 
 function Header({ onMenuClick }: HeaderProps) {
   const { user, isPartner } = useAuth();
+  const { isDark, colors, toggleTheme } = useAppTheme();
   const [installPrompt, setInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
 
@@ -65,10 +77,10 @@ function Header({ onMenuClick }: HeaderProps) {
         alignItems: "center",
         justifyContent: "space-between",
         gap: 2,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: colors.surface,
         padding: { xs: "14px 16px", sm: "18px 28px" },
         borderRadius: 3,
-        border: "1px solid #DBEAFE",
+        border: `1px solid ${colors.border}`,
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
@@ -77,10 +89,10 @@ function Header({ onMenuClick }: HeaderProps) {
           onClick={onMenuClick}
           sx={{
             display: { xs: "inline-flex", md: "none" },
-            color: "#2563EB",
-            backgroundColor: "#EFF6FF",
+            color: colors.accent,
+            backgroundColor: colors.accentHover,
             borderRadius: 2,
-            "&:hover": { backgroundColor: "#DBEAFE" },
+            "&:hover": { backgroundColor: colors.accentBg },
           }}
         >
           <MenuRounded />
@@ -91,7 +103,7 @@ function Header({ onMenuClick }: HeaderProps) {
             variant="h5"
             sx={{
               fontWeight: 700,
-              color: "#2563EB",
+              color: colors.accent,
               fontSize: { xs: "1.15rem", sm: "1.5rem" },
               display: "flex",
               alignItems: "center",
@@ -100,7 +112,9 @@ function Header({ onMenuClick }: HeaderProps) {
             }}
           >
             {isPartner ? `${displayName}'s Cycle` : `Hello, ${displayName}!`}{" "}
-            <FavoriteRounded sx={{ fontSize: { xs: 18, sm: 20 } }} />
+            <FavoriteRounded
+              sx={{ fontSize: { xs: 18, sm: 20 }, color: colors.pinkText }}
+            />
             {isPartner && (
               <Chip
                 label="Partner View"
@@ -108,9 +122,9 @@ function Header({ onMenuClick }: HeaderProps) {
                 sx={{
                   fontWeight: 600,
                   fontSize: 11,
-                  backgroundColor: "#FCE7F3",
-                  color: "#BE185D",
-                  border: "1px solid #F9A8D4",
+                  backgroundColor: colors.pinkBg,
+                  color: colors.pinkText,
+                  border: "1px solid #F472B6",
                 }}
               />
             )}
@@ -119,7 +133,7 @@ function Header({ onMenuClick }: HeaderProps) {
           <Typography
             variant="body2"
             sx={{
-              color: "#8291A8",
+              color: colors.textMuted,
               mt: 0.25,
               fontSize: { xs: "0.78rem", sm: "0.875rem" },
             }}
@@ -129,7 +143,7 @@ function Header({ onMenuClick }: HeaderProps) {
         </Box>
       </Box>
 
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexShrink: 0 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, flexShrink: 0 }}>
         {installPrompt && (
           <Button
             size="small"
@@ -140,27 +154,49 @@ function Header({ onMenuClick }: HeaderProps) {
               borderRadius: 2,
               textTransform: "none",
               fontWeight: 600,
-              color: "#2563EB",
-              borderColor: "#93C5FD",
-              "&:hover": { backgroundColor: "#EFF6FF" },
+              color: colors.accent,
+              borderColor: colors.border,
+              "&:hover": { backgroundColor: colors.accentHover },
             }}
           >
             Install
           </Button>
         )}
 
+        <Tooltip title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
+          <IconButton
+            aria-label="Toggle theme"
+            onClick={toggleTheme}
+            sx={{
+              color: colors.accent,
+              backgroundColor: colors.accentHover,
+              border: `1px solid ${colors.border}`,
+              borderRadius: 2,
+              "&:hover": { backgroundColor: colors.accentBg },
+            }}
+          >
+            {isDark ? (
+              <LightModeRounded fontSize="small" />
+            ) : (
+              <DarkModeRounded fontSize="small" />
+            )}
+          </IconButton>
+        </Tooltip>
+
         <Typography
           variant="body2"
-          color="#64748B"
-          sx={{ display: { xs: "none", sm: "block" } }}
+          sx={{
+            color: colors.textSecondary,
+            display: { xs: "none", sm: "block" },
+          }}
         >
           {currentDate}
         </Typography>
 
         <Avatar
           sx={{
-            bgcolor: "#DBEAFE",
-            color: "#2563EB",
+            bgcolor: colors.accentBg,
+            color: colors.accent,
             fontWeight: 700,
             width: { xs: 36, sm: 40 },
             height: { xs: 36, sm: 40 },

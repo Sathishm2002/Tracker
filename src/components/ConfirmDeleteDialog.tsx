@@ -8,6 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 import { FavoriteRounded } from "@mui/icons-material";
+import { useAppTheme } from "../context/ThemeContext";
 
 interface ConfirmDeleteDialogProps {
   open: boolean;
@@ -24,6 +25,8 @@ function ConfirmDeleteDialog({
   onClose,
   onConfirm,
 }: ConfirmDeleteDialogProps) {
+  const { colors } = useAppTheme();
+
   return (
     <Dialog
       open={open}
@@ -34,8 +37,9 @@ function ConfirmDeleteDialog({
         paper: {
           sx: {
             borderRadius: 3.5,
-            border: "1px solid #F9A8D4",
-            boxShadow: "0 16px 40px rgba(219, 39, 119, 0.14)",
+            backgroundColor: colors.surface,
+            border: "1px solid #F472B6",
+            boxShadow: "0 16px 40px rgba(219, 39, 119, 0.2)",
             p: 0.5,
           },
         },
@@ -47,7 +51,7 @@ function ConfirmDeleteDialog({
           alignItems: "center",
           gap: 1.25,
           fontWeight: 700,
-          color: "#1E3A8A",
+          color: colors.textPrimary,
           pb: 1,
         }}
       >
@@ -59,8 +63,8 @@ function ConfirmDeleteDialog({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "#FCE7F3",
-            color: "#DB2777",
+            backgroundColor: colors.pinkBg,
+            color: colors.pinkText,
             flexShrink: 0,
           }}
         >
@@ -70,7 +74,10 @@ function ConfirmDeleteDialog({
       </DialogTitle>
 
       <DialogContent>
-        <Typography variant="body2" sx={{ color: "#475569", lineHeight: 1.6 }}>
+        <Typography
+          variant="body2"
+          sx={{ color: colors.textSecondary, lineHeight: 1.6 }}
+        >
           Every little moment with you matters, love. Are you sure you want to
           gently remove this period log from our memory?
         </Typography>
@@ -82,13 +89,17 @@ function ConfirmDeleteDialog({
               px: 1.75,
               py: 1,
               borderRadius: 2,
-              backgroundColor: "#FDF2F8",
-              border: "1px solid #FBCFE8",
+              backgroundColor: colors.pinkSoftBg,
+              border: "1px solid #F472B6",
             }}
           >
             <Typography
               variant="body2"
-              sx={{ fontWeight: 600, color: "#BE185D", textAlign: "center" }}
+              sx={{
+                fontWeight: 600,
+                color: colors.pinkText,
+                textAlign: "center",
+              }}
             >
               {dateLabel}
             </Typography>
@@ -103,7 +114,7 @@ function ConfirmDeleteDialog({
           sx={{
             textTransform: "none",
             fontWeight: 600,
-            color: "#64748B",
+            color: colors.textSecondary,
             borderRadius: 2,
           }}
         >
@@ -118,6 +129,7 @@ function ConfirmDeleteDialog({
             fontWeight: 600,
             borderRadius: 2,
             backgroundColor: "#DB2777",
+            color: "#FFFFFF",
             "&:hover": { backgroundColor: "#BE185D" },
           }}
         >
@@ -129,4 +141,3 @@ function ConfirmDeleteDialog({
 }
 
 export default ConfirmDeleteDialog;
-

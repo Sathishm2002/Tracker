@@ -12,6 +12,7 @@ import {
   CalendarMonthRounded,
   LoopRounded,
 } from "@mui/icons-material";
+import { useAppTheme } from "../context/ThemeContext";
 import type { CycleSettings, CycleSummary } from "../types/cycle";
 import { formatDisplayDate } from "../utils/date";
 
@@ -22,6 +23,7 @@ interface SummaryCardProps {
 
 function SummaryCard({ summary, settings }: SummaryCardProps) {
   const [selectedCard, setSelectedCard] = React.useState(0);
+  const { colors, isDark } = useAppTheme();
 
   const lastStartValue = summary.lastPeriod
     ? formatDisplayDate(summary.lastPeriod.startDate)
@@ -77,8 +79,8 @@ function SummaryCard({ summary, settings }: SummaryCardProps) {
       value: lastStartValue,
       description: lastStartDesc,
       icon: <EventAvailableRounded />,
-      accentBg: "#DBEAFE",
-      accentColor: "#2563EB",
+      accentBg: colors.accentBg,
+      accentColor: colors.accent,
     },
     {
       id: 2,
@@ -86,8 +88,8 @@ function SummaryCard({ summary, settings }: SummaryCardProps) {
       value: lastEndValue,
       description: lastEndDesc,
       icon: <EventBusyRounded />,
-      accentBg: "#FCE7F3",
-      accentColor: "#DB2777",
+      accentBg: colors.pinkBg,
+      accentColor: colors.pinkText,
     },
     {
       id: 3,
@@ -95,8 +97,8 @@ function SummaryCard({ summary, settings }: SummaryCardProps) {
       value: nextStartValue,
       description: nextStartDesc,
       icon: <CalendarMonthRounded />,
-      accentBg: "#EDE9FE",
-      accentColor: "#7C3AED",
+      accentBg: colors.purpleBg,
+      accentColor: colors.purpleText,
     },
     {
       id: 4,
@@ -104,8 +106,8 @@ function SummaryCard({ summary, settings }: SummaryCardProps) {
       value: avgCycleValue,
       description: avgCycleDesc,
       icon: <LoopRounded />,
-      accentBg: "#DCFCE7",
-      accentColor: "#16A34A",
+      accentBg: colors.greenBg,
+      accentColor: colors.greenText,
     },
   ];
 
@@ -132,17 +134,18 @@ function SummaryCard({ summary, settings }: SummaryCardProps) {
             sx={{
               borderRadius: 3,
               border: "1px solid",
-              borderColor: isSelected ? "#2563EB" : "#DBEAFE",
-              backgroundColor: isSelected ? "#F8FAFF" : "#FFFFFF",
+              borderColor: isSelected ? colors.accent : colors.border,
+              backgroundColor: isSelected ? colors.surfaceAlt : colors.surface,
               boxShadow: isSelected
-                ? "0 8px 24px rgba(37, 99, 235, 0.14)"
-                : "0 4px 16px rgba(37, 99, 235, 0.06)",
+                ? isDark
+                  ? "0 8px 24px rgba(96, 165, 250, 0.16)"
+                  : "0 8px 24px rgba(37, 99, 235, 0.14)"
+                : colors.cardShadow,
               transition:
                 "transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease",
               "&:hover": {
                 transform: "translateY(-2px)",
-                borderColor: "#60A5FA",
-                boxShadow: "0 8px 24px rgba(37, 99, 235, 0.12)",
+                borderColor: colors.accent,
               },
             }}
           >
@@ -152,7 +155,7 @@ function SummaryCard({ summary, settings }: SummaryCardProps) {
                 height: "100%",
                 p: 0.5,
                 "& .MuiCardActionArea-focusHighlight": {
-                  backgroundColor: "#DBEAFE",
+                  backgroundColor: colors.accentBg,
                 },
               }}
             >
@@ -183,7 +186,7 @@ function SummaryCard({ summary, settings }: SummaryCardProps) {
                   <Typography
                     variant="body2"
                     sx={{
-                      color: "#64748B",
+                      color: colors.textSecondary,
                       fontSize: 13,
                       fontWeight: 500,
                       mb: 0.5,
@@ -196,7 +199,7 @@ function SummaryCard({ summary, settings }: SummaryCardProps) {
                     variant="h6"
                     component="div"
                     sx={{
-                      color: "#1E3A8A",
+                      color: colors.textPrimary,
                       fontWeight: 700,
                       fontSize: 22,
                       lineHeight: 1.2,
@@ -209,7 +212,7 @@ function SummaryCard({ summary, settings }: SummaryCardProps) {
                 <Typography
                   variant="caption"
                   sx={{
-                    color: "#8291A8",
+                    color: colors.textMuted,
                     fontSize: 12,
                     mt: "auto",
                   }}

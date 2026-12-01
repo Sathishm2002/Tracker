@@ -10,19 +10,24 @@ import {
   Tab,
   Tabs,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import {
+  DarkModeRounded,
   FavoriteRounded,
+  LightModeRounded,
   VisibilityOffOutlined,
   VisibilityOutlined,
 } from "@mui/icons-material";
 import { useAuth } from "../context/AuthContext";
+import { useAppTheme } from "../context/ThemeContext";
 
 type AuthMode = "login" | "register" | "partner";
 
 const AuthPage = () => {
   const { login, register, partnerLogin } = useAuth();
+  const { isDark, colors, toggleTheme } = useAppTheme();
   const [mode, setMode] = useState<AuthMode>("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -100,13 +105,37 @@ const AuthPage = () => {
     <Box
       sx={{
         minHeight: "100vh",
-        bgcolor: "#EFF6FF",
+        bgcolor: colors.pageBg,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         p: { xs: 2, sm: 3 },
+        position: "relative",
       }}
     >
+      <Tooltip title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
+        <IconButton
+          aria-label="Toggle theme"
+          onClick={toggleTheme}
+          sx={{
+            position: "absolute",
+            top: 16,
+            right: 16,
+            color: colors.accent,
+            backgroundColor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: 2,
+            "&:hover": { backgroundColor: colors.accentHover },
+          }}
+        >
+          {isDark ? (
+            <LightModeRounded fontSize="small" />
+          ) : (
+            <DarkModeRounded fontSize="small" />
+          )}
+        </IconButton>
+      </Tooltip>
+
       <Paper
         elevation={0}
         sx={{
@@ -114,9 +143,9 @@ const AuthPage = () => {
           maxWidth: 460,
           p: { xs: 3, sm: 4 },
           borderRadius: 3.5,
-          border: "1px solid #DBEAFE",
-          backgroundColor: "#FFFFFF",
-          boxShadow: "0 12px 32px rgba(37, 99, 235, 0.08)",
+          border: `1px solid ${colors.border}`,
+          backgroundColor: colors.surface,
+          boxShadow: colors.cardShadow,
         }}
       >
         <Box sx={{ textAlign: "center", mb: 3 }}>
@@ -124,17 +153,17 @@ const AuthPage = () => {
             variant="h4"
             sx={{
               fontWeight: 700,
-              color: "#2563EB",
+              color: colors.accent,
               display: "inline-flex",
               alignItems: "center",
               gap: 1,
               fontSize: { xs: "1.6rem", sm: "2rem" },
             }}
           >
-            <FavoriteRounded sx={{ color: "#DB2777" }} />
+            <FavoriteRounded sx={{ color: colors.pinkText }} />
             HerCycle
           </Typography>
-          <Typography variant="body2" sx={{ color: "#64748B", mt: 0.5 }}>
+          <Typography variant="body2" sx={{ color: colors.textSecondary, mt: 0.5 }}>
             Your personal cycle &amp; wellness tracker
           </Typography>
         </Box>
@@ -145,7 +174,7 @@ const AuthPage = () => {
           variant="fullWidth"
           sx={{
             mb: 3,
-            borderBottom: "1px solid #DBEAFE",
+            borderBottom: `1px solid ${colors.border}`,
             "& .MuiTab-root": {
               textTransform: "none",
               fontWeight: 600,
@@ -248,6 +277,7 @@ const AuthPage = () => {
                 fontWeight: 600,
                 fontSize: 15,
                 backgroundColor: "#2563EB",
+                color: "#FFFFFF",
                 "&:hover": { backgroundColor: "#1D4ED8" },
               }}
             >

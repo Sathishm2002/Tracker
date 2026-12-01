@@ -4,10 +4,12 @@ import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import AuthPage from "./pages/AuthPage";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AppThemeProvider, useAppTheme } from "./context/ThemeContext";
 import { AppRouter, RouterProvider } from "./router";
 
 function AppShell() {
   const { user, loading } = useAuth();
+  const { colors } = useAppTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   if (loading) {
@@ -15,7 +17,7 @@ function AppShell() {
       <Box
         sx={{
           minHeight: "100vh",
-          bgcolor: "#EFF6FF",
+          bgcolor: colors.pageBg,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -32,7 +34,7 @@ function AppShell() {
 
   return (
     <RouterProvider>
-      <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "#EFF6FF" }}>
+      <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: colors.pageBg }}>
         <Sidebar
           mobileOpen={mobileOpen}
           onClose={() => setMobileOpen(false)}
@@ -60,9 +62,11 @@ function AppShell() {
 
 function App() {
   return (
-    <AuthProvider>
-      <AppShell />
-    </AuthProvider>
+    <AppThemeProvider>
+      <AuthProvider>
+        <AppShell />
+      </AuthProvider>
+    </AppThemeProvider>
   );
 }
 

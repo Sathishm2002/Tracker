@@ -19,6 +19,7 @@ import {
 } from "@mui/icons-material";
 import { herCycleApi } from "../api/herCycleApi";
 import { useAuth } from "../context/AuthContext";
+import { useAppTheme } from "../context/ThemeContext";
 import type {
   CycleSettings as CycleSettingsType,
   PartnerCodeResponse,
@@ -27,6 +28,7 @@ import { formatDisplayDate } from "../utils/date";
 
 const CycleSettings = () => {
   const { isPartner } = useAuth();
+  const { colors } = useAppTheme();
   const [settings, setSettings] = useState<CycleSettingsType>({
     defaultCycleLength: 28,
     defaultPeriodLength: 5,
@@ -189,9 +191,9 @@ const CycleSettings = () => {
           p: { xs: 2.5, sm: 3.5 },
           width: "100%",
           borderRadius: 3,
-          border: "1px solid #DBEAFE",
-          backgroundColor: "#FFFFFF",
-          boxShadow: "0 4px 16px rgba(37, 99, 235, 0.06)",
+          border: `1px solid ${colors.border}`,
+          backgroundColor: colors.surface,
+          boxShadow: colors.cardShadow,
         }}
       >
         <Stack
@@ -199,13 +201,19 @@ const CycleSettings = () => {
           spacing={1.25}
           sx={{ alignItems: "center", mb: 1 }}
         >
-          <TuneRounded sx={{ color: "#2563EB" }} />
-          <Typography variant="h6" sx={{ fontWeight: 700, color: "#1E3A8A" }}>
+          <TuneRounded sx={{ color: colors.accent }} />
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 700, color: colors.textPrimary }}
+          >
             Cycle Settings
           </Typography>
         </Stack>
 
-        <Typography variant="body2" sx={{ color: "#64748B", mb: 3 }}>
+        <Typography
+          variant="body2"
+          sx={{ color: colors.textSecondary, mb: 3 }}
+        >
           Customize your default cycle, period, and luteal phase lengths used
           for predictions and phase calculations.
         </Typography>
@@ -288,6 +296,7 @@ const CycleSettings = () => {
               textTransform: "none",
               fontWeight: 600,
               backgroundColor: "#2563EB",
+              color: "#FFFFFF",
               "&:hover": { backgroundColor: "#1D4ED8" },
             }}
           >
@@ -301,7 +310,7 @@ const CycleSettings = () => {
               sx={{
                 alignItems: "center",
                 justifyContent: "center",
-                color: "#16A34A",
+                color: colors.greenText,
               }}
             >
               <CheckCircleRounded sx={{ fontSize: 18 }} />
@@ -320,9 +329,9 @@ const CycleSettings = () => {
           p: { xs: 2.5, sm: 3.5 },
           width: "100%",
           borderRadius: 3,
-          border: "1px solid #DBEAFE",
-          backgroundColor: "#FFFFFF",
-          boxShadow: "0 4px 16px rgba(37, 99, 235, 0.06)",
+          border: `1px solid ${colors.border}`,
+          backgroundColor: colors.surface,
+          boxShadow: colors.cardShadow,
         }}
       >
         <Stack
@@ -330,13 +339,19 @@ const CycleSettings = () => {
           spacing={1.25}
           sx={{ alignItems: "center", mb: 1 }}
         >
-          <FavoriteBorderRounded sx={{ color: "#DB2777" }} />
-          <Typography variant="h6" sx={{ fontWeight: 700, color: "#1E3A8A" }}>
+          <FavoriteBorderRounded sx={{ color: colors.pinkText }} />
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 700, color: colors.textPrimary }}
+          >
             Partner Access
           </Typography>
         </Stack>
 
-        <Typography variant="body2" sx={{ color: "#64748B", mb: 2.5 }}>
+        <Typography
+          variant="body2"
+          sx={{ color: colors.textSecondary, mb: 2.5 }}
+        >
           Share a partner code so your partner can view cycle predictions,
           fertile window, and ovulation dates, and help log period updates.
         </Typography>
@@ -353,8 +368,8 @@ const CycleSettings = () => {
               p: 2,
               mb: 2.5,
               borderRadius: 2.5,
-              border: "1px solid #DBEAFE",
-              backgroundColor: "#F8FAFF",
+              border: `1px solid ${colors.border}`,
+              backgroundColor: colors.surfaceAlt,
               display: "flex",
               flexDirection: { xs: "column", sm: "row" },
               alignItems: { xs: "flex-start", sm: "center" },
@@ -365,7 +380,7 @@ const CycleSettings = () => {
             <Box>
               <Typography
                 variant="caption"
-                sx={{ color: "#64748B", fontWeight: 600 }}
+                sx={{ color: colors.textSecondary, fontWeight: 600 }}
               >
                 ACTIVE PARTNER CODE
               </Typography>
@@ -373,7 +388,7 @@ const CycleSettings = () => {
                 variant="h5"
                 sx={{
                   fontWeight: 700,
-                  color: "#1E3A8A",
+                  color: colors.textPrimary,
                   letterSpacing: 1.2,
                   mt: 0.25,
                 }}
@@ -381,7 +396,7 @@ const CycleSettings = () => {
                 {partnerInfo.partnerCode}
               </Typography>
               {partnerInfo.partnerCodeCreatedAt && (
-                <Typography variant="caption" sx={{ color: "#8291A8" }}>
+                <Typography variant="caption" sx={{ color: colors.textMuted }}>
                   Created {formatDisplayDate(partnerInfo.partnerCodeCreatedAt)}
                 </Typography>
               )}
@@ -398,8 +413,8 @@ const CycleSettings = () => {
                 borderRadius: 2,
                 textTransform: "none",
                 fontWeight: 600,
-                color: copied ? "#16A34A" : "#2563EB",
-                borderColor: copied ? "#86EFAC" : "#93C5FD",
+                color: copied ? colors.greenText : colors.accent,
+                borderColor: copied ? "#4ADE80" : colors.accent,
               }}
             >
               {copied ? "Copied!" : "Copy Code"}
@@ -411,12 +426,12 @@ const CycleSettings = () => {
               p: 2,
               mb: 2.5,
               borderRadius: 2.5,
-              border: "1px dashed #DBEAFE",
-              backgroundColor: "#F8FAFF",
+              border: `1px dashed ${colors.border}`,
+              backgroundColor: colors.surfaceAlt,
             }}
           >
-            <Typography variant="body2" sx={{ color: "#64748B" }}>
-              No active partner code. Generate one below to share read-only
+            <Typography variant="body2" sx={{ color: colors.textSecondary }}>
+              No active partner code. Generate one below to share partner
               access.
             </Typography>
           </Box>
@@ -435,6 +450,7 @@ const CycleSettings = () => {
               textTransform: "none",
               fontWeight: 600,
               backgroundColor: "#2563EB",
+              color: "#FFFFFF",
               "&:hover": { backgroundColor: "#1D4ED8" },
             }}
           >

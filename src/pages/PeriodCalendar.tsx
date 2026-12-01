@@ -22,6 +22,7 @@ import {
 } from "@mui/icons-material";
 import { herCycleApi } from "../api/herCycleApi";
 import ConfirmDeleteDialog from "../components/ConfirmDeleteDialog";
+import { useAppTheme } from "../context/ThemeContext";
 import type {
   CalendarDay,
   CalendarResponse,
@@ -69,6 +70,7 @@ function createEmptyDraft(dateKey: string): PeriodDraft {
 }
 
 const PeriodCalendar = () => {
+  const { colors } = useAppTheme();
   const today = useMemo(() => new Date(), []);
   const todayKey = useMemo(() => toDateKey(today), [today]);
 
@@ -166,7 +168,6 @@ const PeriodCalendar = () => {
     void loadDayIntoDraft(key, dayMap.get(key));
   };
 
-  // Sync draft if calendarData reloads and selected day has a periodId
   useEffect(() => {
     if (!calendarData) return;
     const info = dayMap.get(selectedKey);
@@ -293,9 +294,9 @@ const PeriodCalendar = () => {
         sx={{
           p: { xs: 2, sm: 3 },
           borderRadius: 3,
-          border: "1px solid #DBEAFE",
-          backgroundColor: "#FFFFFF",
-          boxShadow: "0 4px 16px rgba(37, 99, 235, 0.06)",
+          border: `1px solid ${colors.border}`,
+          backgroundColor: colors.surface,
+          boxShadow: colors.cardShadow,
         }}
       >
         {/* Month Header */}
@@ -311,7 +312,7 @@ const PeriodCalendar = () => {
         >
           <Typography
             variant="h6"
-            sx={{ fontWeight: 700, color: "#1E3A8A" }}
+            sx={{ fontWeight: 700, color: colors.textPrimary }}
           >
             {monthLabel}
           </Typography>
@@ -329,11 +330,11 @@ const PeriodCalendar = () => {
               sx={{
                 textTransform: "none",
                 fontWeight: 600,
-                color: "#2563EB",
-                backgroundColor: "#EFF6FF",
+                color: colors.accent,
+                backgroundColor: colors.accentHover,
                 borderRadius: 2,
                 px: 1.5,
-                "&:hover": { backgroundColor: "#DBEAFE" },
+                "&:hover": { backgroundColor: colors.accentBg },
               }}
             >
               Today
@@ -345,9 +346,9 @@ const PeriodCalendar = () => {
                 setCurrentMonth(new Date(year, monthIndex - 1, 1))
               }
               sx={{
-                border: "1px solid #DBEAFE",
-                color: "#2563EB",
-                "&:hover": { backgroundColor: "#EFF6FF" },
+                border: `1px solid ${colors.border}`,
+                color: colors.accent,
+                "&:hover": { backgroundColor: colors.accentHover },
               }}
             >
               <ChevronLeftRounded />
@@ -359,9 +360,9 @@ const PeriodCalendar = () => {
                 setCurrentMonth(new Date(year, monthIndex + 1, 1))
               }
               sx={{
-                border: "1px solid #DBEAFE",
-                color: "#2563EB",
-                "&:hover": { backgroundColor: "#EFF6FF" },
+                border: `1px solid ${colors.border}`,
+                color: colors.accent,
+                "&:hover": { backgroundColor: colors.accentHover },
               }}
             >
               <ChevronRightRounded />
@@ -385,7 +386,7 @@ const PeriodCalendar = () => {
               sx={{
                 textAlign: "center",
                 fontWeight: 600,
-                color: "#64748B",
+                color: colors.textSecondary,
                 py: 0.5,
               }}
             >
@@ -449,40 +450,40 @@ const PeriodCalendar = () => {
                     position: "relative",
                     transition: "all 0.15s ease",
                     backgroundColor: isPeriod
-                      ? "#FCE7F3"
+                      ? colors.pinkBg
                       : isPredicted
-                        ? "#FDF2F8"
+                        ? colors.pinkSoftBg
                         : isOvulation
-                          ? "#DCFCE7"
+                          ? colors.greenBg
                           : isFertile
-                            ? "#EDE9FE"
+                            ? colors.purpleBg
                             : isSelected
-                              ? "#EFF6FF"
-                              : "#FFFFFF",
+                              ? colors.accentHover
+                              : colors.surface,
                     border: isSelected
-                      ? "2px solid #2563EB"
+                      ? `2px solid ${colors.accent}`
                       : isPredicted
                         ? "1px dashed #F472B6"
                         : isOvulation
                           ? "1px solid #4ADE80"
                           : isToday
-                            ? "1px solid #93C5FD"
-                            : "1px solid #F1F5F9",
+                            ? `1px solid ${colors.accent}`
+                            : `1px solid ${colors.borderSubtle}`,
                     color: isPeriod
-                      ? "#DB2777"
+                      ? colors.pinkText
                       : isOvulation
-                        ? "#15803D"
+                        ? colors.greenText
                         : isFertile
-                          ? "#6D28D9"
+                          ? colors.purpleText
                           : isToday
-                            ? "#2563EB"
-                            : "#1E293B",
+                            ? colors.accent
+                            : colors.textBody,
                     fontWeight:
                       isToday || isSelected || isPeriod || isOvulation
                         ? 700
                         : 500,
                     "&:hover": {
-                      borderColor: "#60A5FA",
+                      borderColor: colors.accent,
                       transform: "translateY(-1px)",
                     },
                   }}
@@ -497,7 +498,7 @@ const PeriodCalendar = () => {
                         width: 5,
                         height: 5,
                         borderRadius: "50%",
-                        backgroundColor: "#2563EB",
+                        backgroundColor: colors.accent,
                         mt: 0.25,
                       }}
                     />
@@ -508,7 +509,7 @@ const PeriodCalendar = () => {
           </Box>
         )}
 
-        <Divider sx={{ my: 2.5, borderColor: "#EFF6FF" }} />
+        <Divider sx={{ my: 2.5, borderColor: colors.borderSubtle }} />
 
         {/* Legend */}
         <Stack
@@ -518,28 +519,28 @@ const PeriodCalendar = () => {
           sx={{ alignItems: "center", flexWrap: "wrap" }}
         >
           <LegendItem
-            bg="#FCE7F3"
-            border="1px solid #F9A8D4"
+            bg={colors.pinkBg}
+            border="1px solid #F472B6"
             label="Logged Period"
           />
           <LegendItem
-            bg="#FDF2F8"
+            bg={colors.pinkSoftBg}
             border="1px dashed #F472B6"
             label="Predicted Period"
           />
           <LegendItem
-            bg="#DCFCE7"
+            bg={colors.greenBg}
             border="1px solid #4ADE80"
             label="Ovulation Day"
           />
           <LegendItem
-            bg="#EDE9FE"
-            border="1px solid #C4B5FD"
+            bg={colors.purpleBg}
+            border="1px solid #A78BFA"
             label="Fertile Window"
           />
           <LegendItem
-            bg="#FFFFFF"
-            border="2px solid #2563EB"
+            bg={colors.surface}
+            border={`2px solid ${colors.accent}`}
             label="Selected / Today"
           />
         </Stack>
@@ -551,9 +552,9 @@ const PeriodCalendar = () => {
         sx={{
           p: { xs: 2, sm: 3 },
           borderRadius: 3,
-          border: "1px solid #DBEAFE",
-          backgroundColor: "#FFFFFF",
-          boxShadow: "0 4px 16px rgba(37, 99, 235, 0.06)",
+          border: `1px solid ${colors.border}`,
+          backgroundColor: colors.surface,
+          boxShadow: colors.cardShadow,
         }}
       >
         <Stack
@@ -563,21 +564,25 @@ const PeriodCalendar = () => {
         >
           <Typography
             variant="caption"
-            sx={{ color: "#64748B", fontWeight: 600, letterSpacing: 0.4 }}
+            sx={{
+              color: colors.textSecondary,
+              fontWeight: 600,
+              letterSpacing: 0.4,
+            }}
           >
             {draft.periodId ? "EDIT LOGGED PERIOD" : "LOG NEW PERIOD"}
           </Typography>
           <WaterDropRounded
             sx={{
               fontSize: 18,
-              color: draft.periodId ? "#DB2777" : "#94A3B8",
+              color: draft.periodId ? colors.pinkText : colors.textMuted,
             }}
           />
         </Stack>
 
         <Typography
           variant="h6"
-          sx={{ fontWeight: 700, color: "#1E3A8A", mt: 0.5, mb: 2.5 }}
+          sx={{ fontWeight: 700, color: colors.textPrimary, mt: 0.5, mb: 2.5 }}
         >
           {formatLongDate(selectedKey)}
         </Typography>
@@ -629,7 +634,7 @@ const PeriodCalendar = () => {
             <Box>
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 600, color: "#475569", mb: 1 }}
+                sx={{ fontWeight: 600, color: colors.textSecondary, mb: 1 }}
               >
                 Flow Intensity
               </Typography>
@@ -649,10 +654,12 @@ const PeriodCalendar = () => {
                       }}
                       sx={{
                         fontWeight: 600,
-                        backgroundColor: active ? "#FCE7F3" : "#F8FAFC",
-                        color: active ? "#DB2777" : "#64748B",
+                        backgroundColor: active
+                          ? colors.pinkBg
+                          : colors.surfaceAlt,
+                        color: active ? colors.pinkText : colors.textSecondary,
                         border: "1px solid",
-                        borderColor: active ? "#F472B6" : "#E2E8F0",
+                        borderColor: active ? "#F472B6" : colors.border,
                       }}
                     />
                   );
@@ -663,7 +670,7 @@ const PeriodCalendar = () => {
             <Box>
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 600, color: "#475569", mb: 1 }}
+                sx={{ fontWeight: 600, color: colors.textSecondary, mb: 1 }}
               >
                 Symptoms
               </Typography>
@@ -683,10 +690,12 @@ const PeriodCalendar = () => {
                       onClick={() => toggleSymptom(symptom)}
                       sx={{
                         fontWeight: 500,
-                        backgroundColor: active ? "#DBEAFE" : "#F8FAFC",
-                        color: active ? "#2563EB" : "#64748B",
+                        backgroundColor: active
+                          ? colors.accentBg
+                          : colors.surfaceAlt,
+                        color: active ? colors.accent : colors.textSecondary,
                         border: "1px solid",
-                        borderColor: active ? "#93C5FD" : "#E2E8F0",
+                        borderColor: active ? colors.accent : colors.border,
                       }}
                     />
                   );
@@ -697,7 +706,7 @@ const PeriodCalendar = () => {
             <Box>
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 600, color: "#475569", mb: 1 }}
+                sx={{ fontWeight: 600, color: colors.textSecondary, mb: 1 }}
               >
                 Mood
               </Typography>
@@ -723,10 +732,14 @@ const PeriodCalendar = () => {
                       }}
                       sx={{
                         fontWeight: 500,
-                        backgroundColor: active ? "#EDE9FE" : "#F8FAFC",
-                        color: active ? "#6D28D9" : "#64748B",
+                        backgroundColor: active
+                          ? colors.purpleBg
+                          : colors.surfaceAlt,
+                        color: active
+                          ? colors.purpleText
+                          : colors.textSecondary,
                         border: "1px solid",
-                        borderColor: active ? "#C4B5FD" : "#E2E8F0",
+                        borderColor: active ? "#A78BFA" : colors.border,
                       }}
                     />
                   );
@@ -760,6 +773,7 @@ const PeriodCalendar = () => {
                   textTransform: "none",
                   fontWeight: 600,
                   backgroundColor: "#2563EB",
+                  color: "#FFFFFF",
                   "&:hover": { backgroundColor: "#1D4ED8" },
                 }}
               >
@@ -797,7 +811,7 @@ const PeriodCalendar = () => {
                 sx={{
                   alignItems: "center",
                   justifyContent: "center",
-                  color: "#16A34A",
+                  color: colors.greenText,
                 }}
               >
                 <CheckCircleRounded sx={{ fontSize: 18 }} />
@@ -809,6 +823,7 @@ const PeriodCalendar = () => {
           </Stack>
         )}
       </Paper>
+
       <ConfirmDeleteDialog
         open={deleteDialogOpen}
         dateLabel={
@@ -833,6 +848,8 @@ function LegendItem({
   border: string;
   label: string;
 }) {
+  const { colors } = useAppTheme();
+
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
       <Box
@@ -844,7 +861,10 @@ function LegendItem({
           border,
         }}
       />
-      <Typography variant="caption" sx={{ color: "#64748B", fontWeight: 500 }}>
+      <Typography
+        variant="caption"
+        sx={{ color: colors.textSecondary, fontWeight: 500 }}
+      >
         {label}
       </Typography>
     </Stack>
