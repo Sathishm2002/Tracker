@@ -1,40 +1,78 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
+    <!-- Warm romantic rose-berry gradient -->
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#DBEAFE" />
-      <stop offset="50%" stop-color="#EDE9FE" />
-      <stop offset="100%" stop-color="#FCE7F3" />
+      <stop offset="0%" stop-color="#FB7185" />
+      <stop offset="52%" stop-color="#DB2777" />
+      <stop offset="100%" stop-color="#831843" />
     </linearGradient>
-    <linearGradient id="moonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3B82F6" />
-      <stop offset="100%" stop-color="#1E3A8A" />
+
+    <!-- Soft luminous halo -->
+    <radialGradient id="halo" cx="50%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="#FFF1F2" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FFF1F2" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Pearl-white droplet -->
+    <linearGradient id="dropGrad" x1="25%" y1="10%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="70%" stop-color="#FFE4E6" />
+      <stop offset="100%" stop-color="#FBCFE8" />
     </linearGradient>
-    <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F472B6" />
-      <stop offset="100%" stop-color="#BE185D" />
+
+    <!-- Cycle arc highlight -->
+    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#FFE4E6" />
     </linearGradient>
   </defs>
 
-  <!-- Soft pastel background -->
+  <!-- Rounded square background -->
   <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <circle cx="256" cy="256" r="210" fill="url(#halo)" />
 
-  <!-- Subtle inner glow -->
-  <circle cx="256" cy="256" r="176" fill="#FFFFFF" opacity="0.45" />
-
-  <!-- Royal blue crescent moon cradling the emblem -->
-  <path
-    d="M286 124c-72 0-130 58-130 130s58 130 130 130c25 0 48-7 68-19-14 5-29 8-45 8-63 0-114-51-114-114s51-114 114-114c16 0 31 3 45 8-20-12-43-19-68-19z"
-    fill="url(#moonGrad)"
+  <!-- Subtle full cycle ring -->
+  <circle
+    cx="256"
+    cy="256"
+    r="164"
+    fill="none"
+    stroke="#FFE4E6"
+    stroke-width="8"
+    stroke-opacity="0.25"
   />
 
-  <!-- Blooming lotus / heart emblem in rich rose -->
+  <!-- Active cycle phase arc (top-right to bottom) -->
   <path
-    d="M278 328c-4 0-8-1.5-11.2-4.3-42-37-72.8-68-72.8-107.7 0-27.6 22.4-50 50-50 15.8 0 30.8 7.5 40 19.8 9.2-12.3 24.2-19.8 40-19.8 27.6 0 50 22.4 50 50 0 39.7-30.8 70.7-72.8 107.7-3.2 2.8-7.2 4.3-11.2 4.3z"
-    fill="url(#roseGrad)"
+    d="M256 92 A164 164 0 0 1 404 328"
+    fill="none"
+    stroke="url(#arcGrad)"
+    stroke-width="10"
+    stroke-linecap="round"
+    stroke-opacity="0.9"
   />
+
+  <!-- Phase indicator dots along the cycle ring -->
+  <circle cx="256" cy="92" r="9" fill="#FEF3C7" />
+  <circle cx="404" cy="328" r="7" fill="#FFE4E6" opacity="0.9" />
+  <circle cx="114" cy="336" r="6" fill="#FBCFE8" opacity="0.65" />
+
+  <!-- Centered graceful water-drop / petal silhouette -->
   <path
-    d="M278 296c-2.5 0-5-1-7-2.7-22-19.5-38-36-38-57.3 0-15 12-27 27-27 8.8 0 17 4.2 22 11 5-6.8 13.2-11 22-11 15 0 27 12 27 27 0 21.3-16 37.8-38 57.3-2 1.7-4.5 2.7-7 2.7z"
-    fill="#FCE7F3"
-    opacity="0.45"
+    d="M256 144c-38 56-84 106-84 156 0 46.4 37.6 84 84 84s84-37.6 84-84c0-50-46-100-84-156z"
+    fill="url(#dropGrad)"
+  />
+
+  <!-- Romantic heart nestled inside the droplet -->
+  <path
+    d="M256 334c-2.6 0-5.1-1-7-2.7-24.5-21.5-44.5-40-44.5-64.8 0-17.6 14.3-32 32-32 10.2 0 19.8 4.9 25.5 12.8 5.7-7.9 15.3-12.8 25.5-12.8 17.7 0 32 14.4 32 32 0 24.8-20 43.3-44.5 64.8-1.9 1.7-4.4 2.7-7 2.7z"
+    fill="url(#bgGrad)"
+  />
+
+  <!-- Subtle sparkle accent -->
+  <path
+    d="M356 132l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"
+    fill="#FEF3C7"
+    opacity="0.92"
   />
 </svg>
