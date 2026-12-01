@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   Alert,
   Box,
@@ -73,7 +73,7 @@ const CycleSettings = () => {
     void loadSettings();
   }, [loadSettings]);
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setSavedNotice(false);
     setError(null);

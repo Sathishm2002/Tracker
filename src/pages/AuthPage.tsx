@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type SyntheticEvent } from "react";
 import {
   Alert,
   Box,
@@ -32,7 +32,7 @@ const AuthPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleModeChange = (_: React.SyntheticEvent, nextMode: AuthMode) => {
+  const handleModeChange = (_: SyntheticEvent, nextMode: AuthMode) => {
     setMode(nextMode);
     setError(null);
   };
