@@ -30,12 +30,14 @@ function ConfirmDeleteDialog({
       onClose={() => !deleting && onClose()}
       fullWidth
       maxWidth="xs"
-      PaperProps={{
-        sx: {
-          borderRadius: 3.5,
-          border: "1px solid #F9A8D4",
-          boxShadow: "0 16px 40px rgba(219, 39, 119, 0.14)",
-          p: 0.5,
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 3.5,
+            border: "1px solid #F9A8D4",
+            boxShadow: "0 16px 40px rgba(219, 39, 119, 0.14)",
+            p: 0.5,
+          },
         },
       }}
     >

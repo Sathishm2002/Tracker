@@ -198,7 +198,6 @@ function Sidebar({ mobileOpen, onClose }: SidebarProps) {
         variant="temporary"
         open={mobileOpen}
         onClose={onClose}
-        ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: "block", md: "none" },
           "& .MuiDrawer-paper": paperSx,
